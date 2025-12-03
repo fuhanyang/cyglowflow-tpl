@@ -1,0 +1,29 @@
+path: conf/dev/conf.yaml
+update_behavior:
+  type: skip
+body: |-
+  # Development Environment Configuration
+
+  kitex:
+    service: {{.ServiceName}}
+    address: :{{.Port}}
+    log_level: debug
+    log_file_name: logs/{{.ServiceName | ToLower}}.log
+    log_max_size: 100
+    log_max_backups: 10
+    log_max_age: 7
+
+  mysql:
+    dsn: user:password@tcp(localhost:3306)/{{.ServiceName | ToLower}}_dev?charset=utf8mb4&parseTime=True&loc=Local
+
+  redis:
+    address: localhost:6379
+    username: ""
+    password: ""
+    db: 0
+
+  registry:
+    registry_address:
+      - "localhost:8500"
+    username: ""
+    password: ""

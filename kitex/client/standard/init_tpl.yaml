@@ -1,0 +1,23 @@
+path: rpc/init.go
+update_behavior:
+  type: skip
+body: |-
+  package rpc
+
+  import (
+  	"github.com/fuhanyang/CYGlowFlow/app/gateway/infra/rpc/client"
+  )
+
+  // Init initializes RPC clients
+  func Init() {
+  	client.InitClient()
+  }
+
+  // Export client instances for easy access
+  var (
+  	UserClient     = client.UserClient
+  	FriendClient   = client.FriendClient
+  	WorkflowClient = client.WorkflowClient
+  	NewsClient     = client.NewsClient
+  	ChatClient     = client.ChatClient
+  )

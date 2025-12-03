@@ -1,0 +1,93 @@
+<![CDATA# Kitex 模板配置文件
+# 用于简化模板生成参数配置
+
+# 服务端配置
+server:
+  template_path: "tpl/kitex/server/standard"
+  default_port: 8080
+  module_prefix: "github.com/fuhanyang/CYGlowFlow/app"
+  
+  # 环境配置
+  environments:
+    - dev
+    - test
+    - online
+    
+  # 依赖包
+  dependencies:
+    - github.com/cloudwego/kitex
+    - github.com/cloudwego/kitex/pkg/klog
+    - github.com/cloudwego/kitex/pkg/rpcinfo
+    - github.com/cloudwego/kitex/server
+    - github.com/kitex-contrib/obs-opentelemetry/logging/logrus
+    - github.com/kitex-contrib/registry-consul
+    - gorm.io/gorm
+    - gorm.io/driver/mysql
+    - github.com/redis/go-redis/v9
+    - gopkg.in/yaml.v2
+    - gopkg.in/validator.v2
+    - github.com/kr/pretty
+    - go.uber.org/zap/zapcore
+    - gopkg.in/natefinch/lumberjack.v2
+
+# 客户端配置
+client:
+  template_path: "tpl/kitex/client/standard"
+  module_prefix: "github.com/fuhanyang/CYGlowFlow/rpc_gen/kitex_gen"
+  
+  # 默认配置
+  default_timeout: "30s"
+  default_connect_timeout: "10s"
+  
+  # 依赖包
+  dependencies:
+    - github.com/cloudwego/kitex/client
+    - github.com/cloudwego/kitex/client/callopt
+    - github.com/kitex-contrib/registry-consul
+    - github.com/fuhanyang/CYGlowFlow/common/clientsuite
+
+# 数据库配置
+database:
+  mysql:
+    driver: "mysql"
+    charset: "utf8mb4"
+    parse_time: true
+    loc: "Local"
+    
+  redis:
+    max_retries: 3
+    pool_size: 10
+    min_idle_conns: 5
+
+# 服务发现配置
+registry:
+  consul:
+    health_check_interval: "10s"
+    deregister_critical_service_after: "90s"
+    
+# 日志配置
+logging:
+  level: "info"
+  format: "json"
+  max_size: 100
+  max_backups: 10
+  max_age: 7
+
+# 构建配置
+build:
+  go_version: "1.19+"
+  ldflags:
+    - "-s"
+    - "-w"
+    
+# Docker 配置
+docker:
+  base_image: "golang:1.19-alpine"
+  workdir: "/app"
+  expose_port: 8080
+  
+# 测试配置
+test:
+  coverage_threshold: 80
+  timeout: "30s"
+  parallel: 4

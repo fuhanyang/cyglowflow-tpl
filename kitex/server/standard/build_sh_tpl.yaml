@@ -1,0 +1,17 @@
+path: build.sh
+update_behavior:
+  type: skip
+body: |-
+  #!/bin/bash
+
+  # Build script for {{.ServiceName}} service
+
+  echo "Building {{.ServiceName}} service..."
+
+  # Create output directory
+  mkdir -p output/bin
+
+  # Build the service
+  go build -o output/bin/{{.ServiceName | ToLower}} .
+
+  echo "Build completed: output/bin/{{.ServiceName | ToLower}}"

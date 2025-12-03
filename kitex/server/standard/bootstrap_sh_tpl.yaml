@@ -1,0 +1,18 @@
+path: script/bootstrap.sh
+update_behavior:
+  type: skip
+body: |-
+  #!/bin/bash
+
+  # Bootstrap script for {{.ServiceName}} service
+
+  echo "Starting {{.ServiceName}} service..."
+
+  # Change to script directory
+  cd "$(dirname "$0")"
+
+  # Change to project root
+  cd ../..
+
+  # Run the service
+  ./output/bin/{{.ServiceName | ToLower}}

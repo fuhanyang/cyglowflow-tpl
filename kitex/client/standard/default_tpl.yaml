@@ -1,0 +1,64 @@
+path: rpc/client/default_client.go
+update_behavior:
+  type: skip
+body: |-
+  package client
+
+  import (
+  	"context"
+  	"time"
+
+  	"github.com/cloudwego/kitex/client"
+  	"github.com/cloudwego/kitex/client/callopt"
+  	consul "github.com/kitex-contrib/registry-consul"
+  	"github.com/fuhanyang/CYGlowFlow/common/clientsuite"
+  )
+
+  // DefaultClient provides a default RPC client implementation
+  type DefaultClient struct {
+  	serviceName string
+  	client      interface{}
+  }
+
+  // NewDefaultClient creates a new default client
+  func NewDefaultClient(serviceName, registryAddr string, clientFactory func(string, []client.Option) (interface{}, error)) (*DefaultClient, error) {
+  	r, err := consul.NewConsulResolver(registryAddr)
+  	if err != nil {
+  		return nil, err
+  	}
+
+  	opts := []client.Option{
+  		client.WithResolver(r),
+  		client.WithSuite(clientsuite.NewClientSuite()),
+  		client.WithConnectionTimeout(30 * time.Second),
+  		client.WithRPCTimeout(30 * time.Second),
+  	}
+
+  	c, err := clientFactory(serviceName, opts)
+  	if err != nil {
+  		return nil, err
+  	}
+
+  	return &DefaultClient{
+  		serviceName: serviceName,
+  		client:      c,
+  	}, nil
+  }
+
+  // ServiceName returns the service name
+  func (c *DefaultClient) ServiceName() string {
+  	return c.serviceName
+  }
+
+  // Client returns the underlying client
+   func (c *DefaultClient) Client() interface{} {
+  	return c.client
+  }
+
+  // CallOptions returns default call options
+  func CallOptions() []callopt.Option {
+  	return []callopt.Option{
+  		callopt.WithRPCTimeout(30 * time.Second),
+  		callopt.WithConnectTimeout(10 * time.Second),
+  	}
+  }

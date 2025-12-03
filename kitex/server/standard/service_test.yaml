@@ -1,0 +1,44 @@
+path: biz/service/{{ SnakeString (index .Methods 0).Name }}_test.go
+loop_method: true
+update_behavior:
+  type: skip
+body: |-
+  package service
+
+  import (
+  	"context"
+  	"testing"
+
+  	"github.com/stretchr/testify/assert"
+  	{{- range $path, $aliases := ( FilterImports .Imports .Methods )}}
+  		{{- if not $aliases }}
+  			"{{$path}}"
+        {{- else if or (eq $path "github.com/cloudwego/kitex/client") (eq $path "github.com/cloudwego/kitex/pkg/serviceinfo")}}
+  		{{- else}}
+  			{{- range $alias, $is := $aliases}}
+  				{{$alias}} "{{$path}}"
+  			{{- end}}
+  		{{- end}}
+  	{{- end}}
+  )
+
+  {{range .Methods}}
+
+  func Test{{.Name}}Service_Run(t *testing.T) {
+  	ctx := context.Background()
+  	s := New{{.Name}}Service(ctx)
+
+  	// TODO: Add test cases
+  	// Example:
+  	// req := &{{.PkgRefName}}.{{.Req.Type}}{
+  	//     // Set test data
+  	// }
+  	// 
+  	// resp, err := s.Run(req)
+  	// 
+  	// assert.NoError(t, err)
+  	// assert.NotNil(t, resp)
+
+  	t.Skip("TODO: implement test cases")
+  }
+  {{end}}

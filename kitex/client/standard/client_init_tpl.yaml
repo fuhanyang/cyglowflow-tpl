@@ -1,0 +1,66 @@
+path: rpc/client/init.go
+update_behavior:
+  type: skip
+body: |-
+  package client
+
+  import (
+  	"sync"
+
+  	"github.com/cloudwego/kitex/pkg/klog"
+  	"github.com/fuhanyang/CYGlowFlow/app/gateway/conf"
+  )
+
+  var (
+  	UserClient   user.RPCClient
+  	FriendClient friend.RPCClient
+  	WorkflowClient workflow.RPCClient
+  	NewsClient   news.RPCClient
+  	ChatClient   chat.RPCClient
+  	
+  	once sync.Once
+  )
+
+  // InitClient initializes all RPC clients
+  func InitClient() {
+  	once.Do(func() {
+  		registryAddr := conf.GetConf().Hertz.RegistryAddr
+  		
+  		// Initialize User client
+  		userClient, err := user.NewRPCClient("user-service", registryAddr)
+  		if err != nil {
+  			klog.Fatalf("Failed to initialize user client: %v", err)
+  		}
+  		UserClient = userClient
+
+  		// Initialize Friend client
+  		friendClient, err := friend.NewRPCClient("friend-service", registryAddr)
+  		if err != nil {
+  			klog.Fatalf("Failed to initialize friend client: %v", err)
+  		}
+  		FriendClient = friendClient
+
+  		// Initialize Workflow client
+  		workflowClient, err := workflow.NewRPCClient("workflow-service", registryAddr)
+  		if err != nil {
+  			klog.Fatalf("Failed to initialize workflow client: %v", err)
+  		}
+  		WorkflowClient = workflowClient
+
+  		// Initialize News client
+  		newsClient, err := news.NewRPCClient("news-service", registryAddr)
+  		if err != nil {
+  			klog.Fatalf("Failed to initialize news client: %v", err)
+  		}
+  		NewsClient = newsClient
+
+  		// Initialize Chat client
+  		chatClient, err := chat.NewRPCClient("chat-service", registryAddr)
+  		if err != nil {
+  			klog.Fatalf("Failed to initialize chat client: %v", err)
+  		}
+  		ChatClient = chatClient
+
+  		klog.Info("All RPC clients initialized successfully")
+  	})
+  }

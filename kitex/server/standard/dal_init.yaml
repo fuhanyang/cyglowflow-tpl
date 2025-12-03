@@ -1,0 +1,15 @@
+path: biz/dal/init.go
+update_behavior:
+  type: skip
+body: |-
+  package dal
+
+  import (
+  	"github.com/fuhanyang/CYGlowFlow/app/{{.ServiceName | ToLower}}/biz/dal/mysql"
+  	"github.com/fuhanyang/CYGlowFlow/app/{{.ServiceName | ToLower}}/biz/dal/redis"
+  )
+
+  func Init() {
+  	mysql.Init()
+  	redis.Init()
+  }

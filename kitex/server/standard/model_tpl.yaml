@@ -1,0 +1,28 @@
+path: biz/dal/mysql/model/user.go
+update_behavior:
+  type: skip
+body: |-
+  package model
+
+  import (
+  	"time"
+  	"gorm.io/gorm"
+  )
+
+  type User struct {
+  	gorm.Model
+  	AccountNum int64     `gorm:"uniqueIndex;not null;comment:账号"`
+  	Name       string    `gorm:"size:100;not null;comment:用户名"`
+  	Email      string    `gorm:"size:255;uniqueIndex;comment:邮箱"`
+  	Phone      string    `gorm:"size:20;comment:手机号"`
+  	Password   string    `gorm:"size:255;not null;comment:密码"`
+  	Desc       string    `gorm:"size:500;comment:用户描述"`
+  	AvatarUrl  string    `gorm:"size:500;comment:头像URL"`
+  	Status     int       `gorm:"default:1;comment:状态 1:正常 0:禁用"`
+  	CreatedAt  time.Time `gorm:"comment:创建时间"`
+  	UpdatedAt  time.Time `gorm:"comment:更新时间"`
+  }
+
+  func (User) TableName() string {
+  	return "users"
+  }

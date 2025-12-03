@@ -1,0 +1,81 @@
+path: rpc/client/{{ ReplaceString (ReplaceString .RealServiceName "." "_" -1) "/" "_" -1 }}_client.go
+update_behavior:
+  type: cover
+body: |-
+  package {{ ReplaceString (ReplaceString .RealServiceName "." "_" -1) "/" "_" -1 }}
+
+  import (
+  	"context"
+  	"time"
+
+  	"github.com/cloudwego/kitex/client"
+  	"github.com/cloudwego/kitex/client/callopt"
+  	consul "github.com/kitex-contrib/registry-consul"
+  	"github.com/fuhanyang/CYGlowFlow/common/clientsuite"
+  	{{ToLower .ServiceName}} "{{.ImportPath}}/{{ToLower .ServiceName}}"
+  )
+
+  type RPCClient interface {
+  	KitexClient() {{ToLower .ServiceName}}.Client
+  	Service() string
+  {{- range .AllMethods}}
+  {{- if or .ClientStreaming .ServerStreaming}}
+  	{{.Name}}(ctx context.Context {{if not .ClientStreaming}}{{range .Args}}, {{.RawName}} {{.Type}}{{end}}{{end}}, callOptions ...callopt.Option) (stream {{ToLower .ServiceName}}.{{.ServiceName}}_{{.RawName}}Client, err error)
+  {{- else}}
+  	{{.Name}}(ctx context.Context {{range .Args}}, {{.RawName}} {{.Type}}{{end}}, callOptions ...callopt.Option) ({{if not .Void}}r {{.Resp.Type}}, {{end}}err error)
+  {{- end}}
+  {{- end}}
+  }
+
+  func NewRPCClient(serviceName string, registryAddr string) (RPCClient, error) {
+  	// Create consul registry
+  	r, err := consul.NewConsulResolver(registryAddr)
+  	if err != nil {
+  		return nil, err
+  	}
+
+  	// Create client options
+  	opts := []client.Option{
+  		client.WithResolver(r),
+  		client.WithSuite(clientsuite.NewClientSuite()),
+  		client.WithConnectionTimeout(30 * time.Second),
+  		client.WithRPCTimeout(30 * time.Second),
+  	}
+
+  	kitexClient, err := {{ToLower .ServiceName}}.NewClient(serviceName, opts...)
+  	if err != nil {
+  		return nil, err
+  	}
+
+  	cli := &clientImpl{
+  		service:     serviceName,
+  		kitexClient: kitexClient,
+  	}
+
+  	return cli, nil
+  }
+
+  type clientImpl struct {
+  	service     string
+  	kitexClient {{ToLower .ServiceName}}.Client
+  }
+
+  func (c *clientImpl) Service() string {
+  	return c.service
+  }
+
+  func (c *clientImpl) KitexClient() {{ToLower .ServiceName}}.Client {
+  	return c.kitexClient
+  }
+
+  {{range .AllMethods}}
+  {{- if or .ClientStreaming .ServerStreaming}}
+  func (c *clientImpl) {{.Name}}(ctx context.Context {{if not .ClientStreaming}}{{range .Args}}, {{.RawName}} {{.Type}}{{end}}{{end}}, callOptions ...callopt.Option) (stream {{ToLower .ServiceName}}.{{.ServiceName}}_{{.RawName}}Client, err error) {
+  	return c.kitexClient.{{.Name}}(ctx{{if not .ClientStreaming}}{{range .Args}}, {{.RawName}}{{end}}{{end}}, callOptions...)
+  }
+  {{- else}}
+  func (c *clientImpl) {{.Name}}(ctx context.Context {{range .Args}}, {{.RawName}} {{.Type}}{{end}}, callOptions ...callopt.Option) ({{if not .Void}}r {{.Resp.Type}}, {{end}}err error) {
+  	return c.kitexClient.{{.Name}}(ctx{{range .Args}}, {{.RawName}}{{end}}, callOptions...)
+  }
+  {{- end}}
+  {{end}}

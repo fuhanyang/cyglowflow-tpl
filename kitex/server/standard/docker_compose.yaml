@@ -1,0 +1,55 @@
+path: docker-compose.yaml
+update_behavior:
+  type: skip
+body: |-
+  version: '3.8'
+
+  services:
+    {{.ServiceName | ToLower}}:
+      build: .
+      ports:
+        - "{{.Port}}:{{.Port}}"
+      environment:
+        - GO_ENV=dev
+      depends_on:
+        - mysql
+        - redis
+        - consul
+      networks:
+        - {{.ServiceName | ToLower}}-network
+
+    mysql:
+      image: mysql:8.0
+      environment:
+        MYSQL_ROOT_PASSWORD: rootpassword
+        MYSQL_DATABASE: {{.ServiceName | ToLower}}_dev
+        MYSQL_USER: user
+        MYSQL_PASSWORD: password
+      ports:
+        - "3306:3306"
+      volumes:
+        - mysql_data:/var/lib/mysql
+      networks:
+        - {{.ServiceName | ToLower}}-network
+
+    redis:
+      image: redis:7-alpine
+      ports:
+        - "6379:6379"
+      networks:
+        - {{.ServiceName | ToLower}}-network
+
+    consul:
+      image: consul:latest
+      ports:
+        - "8500:8500"
+      command: consul agent -dev -client=0.0.0.0
+      networks:
+        - {{.ServiceName | ToLower}}-network
+
+  volumes:
+    mysql_data:
+
+  networks:
+    {{.ServiceName | ToLower}}-network:
+      driver: bridge
